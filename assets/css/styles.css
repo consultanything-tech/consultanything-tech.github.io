@@ -42,7 +42,8 @@
   }
 
   #mobile-menu,
-  .console-panel {
+  .console-panel,
+  #floating-whatsapp {
     transform: none !important;
   }
 
@@ -224,7 +225,6 @@ pre,
   position: relative;
   overflow: hidden;
   transform-style: preserve-3d;
-  perspective: 1000px;
   transition: transform 200ms var(--ease-out),
               border-color var(--duration-fast) var(--ease-out);
 }
@@ -296,7 +296,8 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+summary:focus-visible {
   outline:        2px solid var(--color-brand);
   outline-offset: 2px;
 }
@@ -338,12 +339,22 @@ textarea:focus-visible {
 
 /* Floating WhatsApp */
 #floating-whatsapp {
-  transition: transform         var(--duration-fast) var(--ease-standard),
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity           var(--duration-normal) var(--ease-standard),
+              transform         var(--duration-fast) var(--ease-standard),
               box-shadow        var(--duration-fast) var(--ease-standard),
               background-color  var(--duration-fast) var(--ease-standard);
 }
 
-#floating-whatsapp:active { transform: translateY(0) scale(0.98); }
+#floating-whatsapp.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+#floating-whatsapp.is-visible:active { transform: translateY(0) scale(0.98); }
 
 /* Hover-Capable Pointer Enhancements */
 @media (hover: hover) and (pointer: fine) {
@@ -384,7 +395,7 @@ textarea:focus-visible {
     transform: translateY(-1px);
   }
 
-  #floating-whatsapp:hover {
+  #floating-whatsapp.is-visible:hover {
     transform: translateY(-2px) scale(1.03);
     box-shadow: 0 16px 32px -8px rgba(16, 185, 129, 0.45);
   }

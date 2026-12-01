@@ -81,10 +81,10 @@ document.addEventListener("DOMContentLoaded", () => {
       tab.setAttribute("tabindex", isSelected ? "0" : "-1");
       if (isSelected) {
         tab.classList.add("text-white", "bg-teal-600", "shadow-sm", "shadow-teal-600/30");
-        tab.classList.remove("text-slate-400", "hover:text-white", "hover:bg-zinc-800/60");
+        tab.classList.remove("text-zinc-400", "hover:text-white", "hover:bg-zinc-800/60");
       } else {
         tab.classList.remove("text-white", "bg-teal-600", "shadow-sm", "shadow-teal-600/30");
-        tab.classList.add("text-slate-400", "hover:text-white", "hover:bg-zinc-800/60");
+        tab.classList.add("text-zinc-400", "hover:text-white", "hover:bg-zinc-800/60");
       }
     });
 
@@ -144,18 +144,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const serviceChips = document.querySelectorAll(".service-chip");
   const serviceInput = document.getElementById("contact-service");
 
+  function selectChip(chip, group, input, dataAttr) {
+    group.forEach((item) => {
+      item.setAttribute("aria-pressed", "false");
+      item.classList.remove("border-teal-500", "text-white", "bg-teal-600/20");
+      item.classList.add("border-zinc-700", "text-zinc-300", "bg-zinc-900");
+    });
+    chip.setAttribute("aria-pressed", "true");
+    chip.classList.remove("border-zinc-700", "text-zinc-300", "bg-zinc-900");
+    chip.classList.add("border-teal-500", "text-white", "bg-teal-600/20");
+    if (input) input.value = chip.getAttribute(dataAttr) || "";
+  }
+
   serviceChips.forEach((chip) => {
     chip.addEventListener("click", () => {
-      // Deselect all
-      serviceChips.forEach((c) => {
-        c.classList.remove("border-teal-500", "text-white", "bg-teal-600/20");
-        c.classList.add("border-zinc-700", "text-slate-300", "bg-zinc-900");
-      });
-      // Select clicked
-      chip.classList.remove("border-zinc-700", "text-slate-300", "bg-zinc-900");
-      chip.classList.add("border-teal-500", "text-white", "bg-teal-600/20");
-      // Update hidden input
-      if (serviceInput) serviceInput.value = chip.getAttribute("data-service") || "";
+      selectChip(chip, serviceChips, serviceInput, "data-service");
+    });
+  });
+
+  const timelineChips = document.querySelectorAll(".timeline-chip");
+  const timelineInput = document.getElementById("contact-timeline");
+  timelineChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      selectChip(chip, timelineChips, timelineInput, "data-timeline");
     });
   });
 
@@ -188,21 +199,23 @@ document.addEventListener("DOMContentLoaded", () => {
   if (contactForm) {
     const nameInput = document.getElementById("contact-name");
     const emailInput = document.getElementById("contact-email");
+    const phoneInput = document.getElementById("contact-phone");
     const messageInput = document.getElementById("contact-message");
 
     const nameError = document.getElementById("contact-name-error");
     const emailError = document.getElementById("contact-email-error");
+    const phoneError = document.getElementById("contact-phone-error");
     const messageError = document.getElementById("contact-message-error");
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     function clearErrors() {
-      [nameInput, emailInput, messageInput].forEach((input) => {
+      [nameInput, emailInput, phoneInput, messageInput].forEach((input) => {
         if (!input) return;
         input.removeAttribute("aria-invalid");
         input.classList.remove("input-error");
       });
-      [nameError, emailError, messageError].forEach((errEl) => {
+      [nameError, emailError, phoneError, messageError].forEach((errEl) => {
         if (!errEl) return;
         errEl.textContent = "";
         errEl.classList.add("hidden");
@@ -224,7 +237,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    [nameInput, emailInput, messageInput].forEach((input) => {
+    [nameInput, emailInput, phoneInput, messageInput].forEach((input) => {
       if (!input) return;
       input.addEventListener("input", () => {
         if (input.getAttribute("aria-invalid") === "true") {
@@ -248,6 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const nameVal = nameInput ? nameInput.value.trim() : "";
       const emailVal = emailInput ? emailInput.value.trim() : "";
+      const phoneVal = phoneInput ? phoneInput.value.trim() : "";
       const messageVal = messageInput ? messageInput.value.trim() : "";
 
       if (!nameVal) {
@@ -264,6 +278,13 @@ document.addEventListener("DOMContentLoaded", () => {
         setFieldError(emailInput, emailError, "That doesn't look like a valid email address.");
         isValid = false;
         if (!firstInvalidInput) firstInvalidInput = emailInput;
+      }
+
+      const phoneDigits = phoneVal.replace(/\D/g, "");
+      if (phoneVal && phoneDigits.length < 8) {
+        setFieldError(phoneInput, phoneError, "Add a full phone number, or leave this blank.");
+        isValid = false;
+        if (!firstInvalidInput) firstInvalidInput = phoneInput;
       }
 
       if (!messageVal) {
@@ -285,7 +306,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const submitBtn = contactForm.querySelector("button[type=submit]");
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Sending…";
+        submitBtn.textContent = "Sending...";
       }
 
       try {
@@ -298,8 +319,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (data.success) {
           contactForm.reset();
+          const defaultService = Array.from(serviceChips).find((chip) => chip.getAttribute("data-service") === "Not sure yet");
+          const defaultTimeline = Array.from(timelineChips).find((chip) => chip.getAttribute("data-timeline") === "Just exploring");
+          if (defaultService) selectChip(defaultService, serviceChips, serviceInput, "data-service");
+          if (defaultTimeline) selectChip(defaultTimeline, timelineChips, timelineInput, "data-timeline");
           if (formStatus) {
-            formStatus.innerHTML = "Message sent — we'll get back to you within 24 hours. You can also reach us directly at <a href='mailto:buildwithcatech@gmail.com' class='underline hover:text-white font-mono'>buildwithcatech@gmail.com</a>.";
+            formStatus.innerHTML = "Message sent. We'll get back to you within 24 hours. You can also reach us directly at <a href='mailto:buildwithcatech@gmail.com' class='underline hover:text-white font-mono'>buildwithcatech@gmail.com</a>.";
             formStatus.className = "mb-6 p-4 rounded-xl text-sm font-medium bg-emerald-950/80 border border-emerald-800 text-emerald-300 block";
             formStatus.focus();
           }
@@ -315,7 +340,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = `<span>Send Inquiry</span><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>`;
+          submitBtn.innerHTML = `<span>Send brief</span><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" /></svg>`;
         }
       }
     });
@@ -371,7 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       reset(init = false) {
-        this.x = init ? Math.random() * width : Math.random() * width;
+        this.x = Math.random() * width;
         this.y = init ? Math.random() * height : (Math.random() < 0.5 ? 0 : height);
         this.baseRadius = 1.2 + Math.random() * 1.6;
         this.radius = this.baseRadius;
@@ -615,7 +640,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (isSelected) {
           currentIndex = idx;
           tab.classList.add("border-teal-400", "text-teal-300", "bg-teal-950/30");
-          tab.classList.remove("border-transparent", "text-slate-400", "hover:text-slate-200");
+          tab.classList.remove("border-transparent", "text-zinc-400", "hover:text-zinc-200");
           if (shouldFocus) tab.focus();
           if (!userInteracted && !reducedMotionQuery.matches) {
             void tab.offsetWidth;
@@ -623,7 +648,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         } else {
           tab.classList.remove("border-teal-400", "text-teal-300", "bg-teal-950/30");
-          tab.classList.add("border-transparent", "text-slate-400", "hover:text-slate-200");
+          tab.classList.add("border-transparent", "text-zinc-400", "hover:text-zinc-200");
         }
       });
 
@@ -744,11 +769,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const centerX = rect.width / 2;
         const centerY = rect.height / 2;
-        const rotateX = ((y - centerY) / centerY) * -5.0;
-        const rotateY = ((x - centerX) / centerX) * 5.0;
+        const rotateX = ((y - centerY) / centerY) * -1.8;
+        const rotateY = ((x - centerX) / centerX) * 1.8;
 
         card.classList.add("is-tilting");
-        card.style.transform = `perspective(1000px) translateY(-4px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.01, 1.01, 1.01)`;
+        card.style.transform = `perspective(1000px) translateY(-4px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
       });
 
       card.addEventListener("pointerleave", () => {
@@ -847,9 +872,69 @@ document.addEventListener("DOMContentLoaded", () => {
     counters.forEach((counter) => counterObserver.observe(counter));
   }
 
-  // Initialize Hero Console, 3D Spotlight Tilt, Reveals, and Counters
+  // Floating WhatsApp Visibility Controller (avoids overlapping #hero-console and <footer>)
+  function initFloatingWhatsApp() {
+    const floatingBtn = document.getElementById("floating-whatsapp");
+    if (!floatingBtn) return;
+
+    const heroEl = document.getElementById("hero");
+    const footerEl = document.querySelector("footer");
+
+    let heroInView = heroEl ? heroEl.getBoundingClientRect().bottom > 120 : false;
+    let footerInView = footerEl ? footerEl.getBoundingClientRect().top < window.innerHeight : false;
+
+    function updateVisibility() {
+      const pastHero = heroEl ? (!heroInView && window.scrollY > 240) : window.scrollY > 360;
+      const shouldShow = pastHero && !footerInView;
+
+      floatingBtn.classList.toggle("is-visible", shouldShow);
+      floatingBtn.setAttribute("aria-hidden", String(!shouldShow));
+      if (shouldShow) {
+        floatingBtn.removeAttribute("tabindex");
+      } else {
+        floatingBtn.setAttribute("tabindex", "-1");
+      }
+    }
+
+    if ("IntersectionObserver" in window) {
+      if (heroEl) {
+        const heroObserver = new IntersectionObserver(
+          (entries) => {
+            heroInView = entries[0].isIntersecting;
+            updateVisibility();
+          },
+          { threshold: 0.15 }
+        );
+        heroObserver.observe(heroEl);
+      }
+
+      if (footerEl) {
+        const footerObserver = new IntersectionObserver(
+          (entries) => {
+            footerInView = entries[0].isIntersecting;
+            updateVisibility();
+          },
+          { threshold: 0.01, rootMargin: "0px 0px 24px 0px" }
+        );
+        footerObserver.observe(footerEl);
+      }
+    }
+
+    window.addEventListener("scroll", () => {
+      if (!("IntersectionObserver" in window)) {
+        heroInView = heroEl ? heroEl.getBoundingClientRect().bottom > 120 : window.scrollY <= 360;
+        footerInView = footerEl ? footerEl.getBoundingClientRect().top < window.innerHeight : false;
+      }
+      updateVisibility();
+    }, { passive: true });
+
+    updateVisibility();
+  }
+
+  // Initialize Hero Console, 3D Spotlight Tilt, Reveals, Counters, and Floating WhatsApp
   initHeroConsole();
   initSpotlightAndTilt();
   initScrollReveals();
   initCounterAnimations();
+  initFloatingWhatsApp();
 });

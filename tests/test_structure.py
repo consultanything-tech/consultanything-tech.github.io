@@ -1109,8 +1109,8 @@ class TestSiteStructure(unittest.TestCase):
         # Outcome-oriented headline
         self.assertRegex(
             index_content,
-            r'We Build the Tech\.\s*.*?You Run the Business\.',
-            "Hero headline must emphasize client delivery outcomes: 'We Build the Tech. You Run the Business.'",
+            r'A first build in one week\.\s*.*?You talk to the engineer\.',
+            "Hero headline must state the offer: a first build in one week, and direct access to the engineer.",
         )
         # Context bridge explaining the console's purpose
         self.assertRegex(
@@ -1294,7 +1294,8 @@ class TestSiteStructure(unittest.TestCase):
         content = self.index_path.read_text(encoding="utf-8")
         self.assertIn('id="services-cta"', content, "Services section must feature a conversion nudge banner")
         self.assertIn('id="outcomes-cta"', content, "Outcomes section must feature a conversion nudge banner")
-        self.assertRegex(content, r'href=[\'"]https://wa\.me/6588240325[^\'"]*[\'"]', "Mid-page CTAs must link to WhatsApp")
+        self.assertRegex(content, r'id="services-cta"[\s\S]*?href=[\'"]#contact[\'"]', "Services nudge must link to the contact form")
+        self.assertRegex(content, r'id="outcomes-cta"[\s\S]*?href=[\'"]#contact[\'"]', "Outcomes nudge must link to the contact form")
 
     def test_35_faq_section(self):
         """Verify presence and accessibility of objection-busting FAQ section."""
