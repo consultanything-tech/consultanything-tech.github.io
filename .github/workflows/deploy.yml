@@ -30,6 +30,22 @@ jobs:
       - name: Run verification test suite
         run: python3 tests/test_structure.py
 
+      - name: Stamp footer with commit date and SHA
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          from pathlib import Path
+          sha = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+          date = subprocess.check_output(["git", "log", "-1", "--format=%cs"], text=True).strip()
+          path = Path("index.html")
+          text = path.read_text(encoding="utf-8")
+          placeholder = '<span id="site-release">dev</span>'
+          stamped = f'<span id="site-release">{date} · {sha}</span>'
+          if placeholder not in text:
+              raise SystemExit("Footer release placeholder is missing")
+          path.write_text(text.replace(placeholder, stamped, 1), encoding="utf-8")
+          PY
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

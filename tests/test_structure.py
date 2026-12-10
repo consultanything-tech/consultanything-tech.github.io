@@ -619,6 +619,11 @@ class TestSiteStructure(unittest.TestCase):
             r'id=["\']copyright-year["\']',
             "Footer must contain element with id='copyright-year'",
         )
+        self.assertIn(
+            '<span id="site-release">dev</span>',
+            footer_content,
+            "Footer must show a release stamp that deploy replaces with the commit date and SHA",
+        )
 
         # Back-to-top button
         self.assertRegex(
@@ -891,21 +896,26 @@ class TestSiteStructure(unittest.TestCase):
             "Hero showcase must display a live production status indicator",
         )
 
-        # 4. Tablist with tabs for SPSLNT, IndiaCrafted, The 1494, and SpendWise
+        # 4. Tablist with client tabs for SPSLNT, IndiaCrafted, and The 1494
         self.assertRegex(
             index_content,
             r'role=["\']tablist["\']',
             "Hero showcase must include an accessible role='tablist'",
         )
-        for tab_id in ["tab-console-spslnt", "tab-console-indiacrafted", "tab-console-1494", "tab-console-spendwise"]:
+        for tab_id in ["tab-console-spslnt", "tab-console-indiacrafted", "tab-console-1494"]:
             self.assertRegex(
                 index_content,
                 rf'id=["\']{tab_id}["\'][^>]*role=["\']tab["\']|role=["\']tab["\'][^>]*id=["\']{tab_id}["\']',
                 f"Hero showcase must contain tab with id='{tab_id}' and role='tab'",
             )
+        self.assertNotIn(
+            "tab-console-spendwise",
+            index_content,
+            "Hero showcase is for client work and must not include the SpendWise tab",
+        )
 
         # 5. Tab panels with accessible role="tabpanel"
-        for panel_id in ["panel-console-spslnt", "panel-console-indiacrafted", "panel-console-1494", "panel-console-spendwise"]:
+        for panel_id in ["panel-console-spslnt", "panel-console-indiacrafted", "panel-console-1494"]:
             self.assertRegex(
                 index_content,
                 rf'id=["\']{panel_id}["\'][^>]*role=["\']tabpanel["\']|role=["\']tabpanel["\'][^>]*id=["\']{panel_id}["\']',
@@ -913,7 +923,7 @@ class TestSiteStructure(unittest.TestCase):
             )
 
         # 6. Screenshots present in hero showcase
-        for screenshot in ["spslnt.webp", "indiacrafted.webp", "the1494.webp", "spendwise.webp"]:
+        for screenshot in ["spslnt.webp", "indiacrafted.webp", "the1494.webp"]:
             self.assertRegex(
                 index_content,
                 rf'(?s)id=["\']hero-console["\'].*?{re.escape(screenshot)}',
@@ -921,7 +931,7 @@ class TestSiteStructure(unittest.TestCase):
             )
 
         # 7. Live public links present
-        for link in ["spslnt.sg", "indiacrafted.com", "the1494.com", "spendwise.experthub.store"]:
+        for link in ["spslnt.sg", "indiacrafted.com", "the1494.com"]:
             self.assertRegex(
                 index_content,
                 rf'(?s)id=["\']hero-console["\'].*?{re.escape(link)}',
@@ -1109,8 +1119,8 @@ class TestSiteStructure(unittest.TestCase):
         # Outcome-oriented headline
         self.assertRegex(
             index_content,
-            r'A first build in one week\.\s*.*?You talk to the engineer\.',
-            "Hero headline must state the offer: a first build in one week, and direct access to the engineer.",
+            r'A first tested build in one week\.',
+            "Hero headline must state the offer: a first tested build in one week.",
         )
         # Context bridge explaining the console's purpose
         self.assertRegex(
