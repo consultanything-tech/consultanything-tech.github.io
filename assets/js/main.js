@@ -320,9 +320,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (data.success) {
           contactForm.reset();
           const defaultService = Array.from(serviceChips).find((chip) => chip.getAttribute("data-service") === "Not sure yet");
-          const defaultTimeline = Array.from(timelineChips).find((chip) => chip.getAttribute("data-timeline") === "Just exploring");
           if (defaultService) selectChip(defaultService, serviceChips, serviceInput, "data-service");
-          if (defaultTimeline) selectChip(defaultTimeline, timelineChips, timelineInput, "data-timeline");
+          timelineChips.forEach((chip) => {
+            chip.setAttribute("aria-pressed", "false");
+            chip.classList.remove("border-teal-500", "text-white", "bg-teal-600/20");
+            chip.classList.add("border-zinc-700", "text-zinc-300", "bg-zinc-900");
+          });
+          if (timelineInput) timelineInput.value = "";
           if (formStatus) {
             formStatus.innerHTML = "Message sent. We'll get back to you within 24 hours. You can also reach us directly at <a href='mailto:buildwithcatech@gmail.com' class='underline hover:text-white font-mono'>buildwithcatech@gmail.com</a>.";
             formStatus.className = "mb-6 p-4 rounded-xl text-sm font-medium bg-emerald-950/80 border border-emerald-800 text-emerald-300 block";

@@ -63,6 +63,18 @@ class TestSiteStructure(unittest.TestCase):
             r"<title>.*(?:ConsultAnythingTech|CATech).*</title>",
             "<title> must include 'CATech' or 'ConsultAnythingTech'",
         )
+        self.assertIn(
+            "Websites, apps, cloud, and AI in Singapore",
+            content,
+            "Title and share tags must describe the full service",
+        )
+        self.assertNotIn("Fastest: Chat on WhatsApp Now", content)
+        self.assertNotIn("Let&apos;s talk", content)
+        self.assertRegex(
+            content,
+            r'id=["\']contact-timeline["\'][^>]*value=["\']["\']|value=["\']["\'][^>]*id=["\']contact-timeline["\']',
+            "Timeline must start empty until the visitor chooses a start date",
+        )
         self.assertRegex(
             content,
             r"<meta\s+name=[\"']description[\"']\s+content=[\"'][^\"']+[\"']",
@@ -1149,11 +1161,10 @@ class TestSiteStructure(unittest.TestCase):
             r'(?i)(?:Measured\s+Impact|Proven\s+Outcomes|Client\s+Results|Platform\s+Outcomes)',
             "Proof section must showcase measured client impact or proven outcomes",
         )
-        # SpendWise badge in outcomes section
-        self.assertRegex(
+        self.assertNotIn(
+            "SpendWise",
             outcomes_content,
-            r'(?i)(?:Finance App|Personal Finance)',
-            "SpendWise card in outcomes section must feature 'Finance App' or 'Personal Finance' badge",
+            "Client results must not include the in-house SpendWise app",
         )
         # Verified delivery stories for real platforms (SPSLNT, IndiaCrafted, The 1494)
         for platform in ["SPSLNT", "IndiaCrafted", "The 1494"]:
