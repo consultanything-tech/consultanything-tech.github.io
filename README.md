@@ -1,6 +1,6 @@
 # CATech
 
-> Official website and software studio portfolio for **CATech**. Hosted live at [catech.dev](https://catech.dev).
+> Official website and software studio portfolio for **CATech**. Hosted live at [consultanything-tech.github.io](https://consultanything-tech.github.io/).
 
 CATech is a modern technology consultancy and digital product studio specializing in high-performance web and native engineering, cloud architecture, and intelligent agentic workflows.
 

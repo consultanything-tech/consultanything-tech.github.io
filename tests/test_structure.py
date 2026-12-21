@@ -70,8 +70,13 @@ class TestSiteStructure(unittest.TestCase):
         )
         self.assertRegex(
             content,
-            r"<link\s+[^>]*rel=[\"']canonical[\"']\s+[^>]*href=[\"']https://(?:catech\.dev|consultanything-tech\.github\.io)/?[\"']",
-            "Canonical link must point to https://catech.dev/ or https://consultanything-tech.github.io/",
+            r"<link\s+[^>]*rel=[\"']canonical[\"']\s+[^>]*href=[\"']https://consultanything-tech\.github\.io/?[\"']",
+            "Canonical link must point to https://consultanything-tech.github.io/",
+        )
+        self.assertNotIn(
+            "catech.dev",
+            content,
+            "Public page metadata must use the GitHub Pages host while catech.dev is unused",
         )
 
         # OpenGraph tags
@@ -114,7 +119,7 @@ class TestSiteStructure(unittest.TestCase):
 
                 is_org_or_service = type_val in ["Organization", "ProfessionalService"]
                 has_name = any(n in name_val for n in ["ConsultAnythingTech", "CATech"])
-                has_url = any(u in url_val for u in ["consultanything-tech.github.io", "catech.dev"])
+                has_url = "consultanything-tech.github.io" in url_val
                 has_email = data.get("email") == "buildwithcatech@gmail.com"
                 address = data.get("address", {})
                 has_singapore_address = isinstance(address, dict) and address.get("addressLocality") == "Singapore"
@@ -126,7 +131,7 @@ class TestSiteStructure(unittest.TestCase):
                 self.fail(f"Invalid JSON in application/ld+json: {err}")
         else:
             self.fail(
-                "JSON-LD must specify @type as Organization or ProfessionalService with name 'CATech' or 'ConsultAnythingTech', URL 'https://catech.dev' or 'https://consultanything-tech.github.io', email 'buildwithcatech@gmail.com', addressLocality 'Singapore', and areaServed 'Singapore'"
+                "JSON-LD must specify @type as Organization or ProfessionalService with name 'CATech' or 'ConsultAnythingTech', URL 'https://consultanything-tech.github.io', email 'buildwithcatech@gmail.com', addressLocality 'Singapore', and areaServed 'Singapore'"
             )
 
     def test_05_navigation_and_accessibility(self):
@@ -216,18 +221,20 @@ class TestSiteStructure(unittest.TestCase):
         robots_content = self.robots_path.read_text(encoding="utf-8")
         self.assertRegex(
             robots_content,
-            r"Sitemap:\s*https://(?:catech\.dev|consultanything-tech\.github\.io)/sitemap\.xml",
-            "robots.txt must reference sitemap.xml",
+            r"Sitemap:\s*https://consultanything-tech\.github\.io/sitemap\.xml",
+            "robots.txt must reference the GitHub Pages sitemap",
         )
+        self.assertNotIn("catech.dev", robots_content)
         self.assertIn("User-agent: *", robots_content, "robots.txt must declare User-agent: *")
         self.assertIn("Allow: /", robots_content, "robots.txt must declare Allow: /")
 
         sitemap_content = self.sitemap_path.read_text(encoding="utf-8")
         self.assertRegex(
             sitemap_content,
-            r"https://(?:catech\.dev|consultanything-tech\.github\.io)",
-            "sitemap.xml must specify site url",
+            r"https://consultanything-tech\.github\.io",
+            "sitemap.xml must specify the GitHub Pages site url",
         )
+        self.assertNotIn("catech.dev", sitemap_content)
         self.assertIn("<urlset", sitemap_content)
         self.assertIn("<url>", sitemap_content)
 

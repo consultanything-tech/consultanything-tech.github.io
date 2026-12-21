@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://catech.dev/sitemap.xml
+Sitemap: https://consultanything-tech.github.io/sitemap.xml
